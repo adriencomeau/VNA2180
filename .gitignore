@@ -1,0 +1,23 @@
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Build artifacts
+*.deb
+build/
+dist/
+
+# Measurement and calibration data
+raw/
+plots/
+*.raw
+
+# Local environments
+.venv/
+venv/
+
+# Editor and temporary files
+.spyproject/
+.vscode/
+*.swp
+*~
