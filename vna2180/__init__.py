@@ -11,7 +11,7 @@ calibration, analysis, plotting, and persistence utilities for
 the VNA2180 vector network analyzer.
 """
 
-__version__ = "1.2.2"
+__version__ = "1.2.3"
 
 from .hardware import VNA2180
 from .rawio import VNARawIO
