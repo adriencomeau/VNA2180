@@ -394,6 +394,7 @@ class VNAApp(tk.Tk):
         self.cal_dir = self.raw_dir
         self.mode = tk.StringVar(value='S21 — Transmission (B)')
         self.port = tk.StringVar(value='/dev/vna2180')
+        self.baud = tk.StringVar(value='115200')
         self.start = tk.StringVar(value='3.0')
         self.stop = tk.StringVar(value='30.0')
         self.step = tk.StringVar(value='0.05')
@@ -437,6 +438,7 @@ class VNAApp(tk.Tk):
     def persistent_variables(self):
         return {
             'port': self.port,
+            'baud': self.baud,
             'mode': self.mode,
             'start': self.start,
             'stop': self.stop,
@@ -786,6 +788,7 @@ class VNAApp(tk.Tk):
             b = ttk.Button(parent, text=text, command=command); b.pack(fill='x', pady=2); self.controls.append(b); return b
         f = group('Instrument')
         entry(f, 'Serial device', self.port)
+        entry(f, 'Baud rate', self.baud)
         c = ttk.Combobox(f, textvariable=self.mode, values=['S21 — Transmission (B)', 'S11 — Reflection (A)'], state='readonly', width=25)
         c.pack(fill='x', pady=4); self.controls.append(c)
         c.bind('<<ComboboxSelected>>', lambda _: self.refresh_cal())
@@ -1084,6 +1087,9 @@ class VNAApp(tk.Tk):
     def settings(self):
         a,b,d = (float(x.get()) for x in (self.start,self.stop,self.step))
         n = int(self.avg.get()); amp = int(self.amp.get())
+        baud = int(self.baud.get())
+        if baud not in (9600, 57600, 115200, 230400, 460800, 921600):
+            raise ValueError('Baud rate must be one of 9600, 57600, 115200, 230400, 460800, 921600')
         port = 'B' if self.mode.get().startswith('S21') else 'A'
         if not all(np.isfinite([a,b,d])) or not (0.005 <= a <= b <= 182 and d > 0):
             raise ValueError('Require 0.005 ≤ start ≤ stop ≤ 182 MHz, and step > 0')
@@ -1092,7 +1098,7 @@ class VNAApp(tk.Tk):
         if count*n > 200000: raise ValueError('Limit: 200,000 frames per acquisition')
         freq = a + np.arange(count)*d
         freq = np.round(freq, 12)
-        return dict(port=port,device=self.port.get().strip(),freq=freq,navg=n,gain=0 if self.gain.get()=='Auto' else (5 if self.gain.get().startswith('Low') else 6),amplitude=amp,label=self.label.get().strip() or 'DUT',cal_dir=self.cal_dir,continuous=self.continuous.get())
+        return dict(port=port,device=self.port.get().strip(),baud=baud,freq=freq,navg=n,gain=0 if self.gain.get()=='Auto' else (5 if self.gain.get().startswith('Low') else 6),amplitude=amp,label=self.label.get().strip() or 'DUT',cal_dir=self.cal_dir,continuous=self.continuous.get())
 
     def launch(self, fn):
         if self.worker is not None: return
@@ -1147,8 +1153,8 @@ class VNAApp(tk.Tk):
         self._poll_after_id = self.after(80,self.poll)
 
     @contextmanager
-    def session(self, device, port):
-        v=VNA2180(port=device,verbose=False)
+    def session(self, device, port, baud=115200):
+        v=VNA2180(port=device, baud=baud, verbose=False)
         try:
             if port=='A':
                 v.initArm(); v.relayArm(port='A'); v.detectorConfig()
@@ -1316,7 +1322,7 @@ class VNAApp(tk.Tk):
             grids=[info['tables'][g]['freq_MHz'] for g in ([5,6] if s['gain']==0 else [s['gain']])] if s['port']=='B' else [info['df']['freq_MHz']]
             if any(s['freq'][0]<cf.min()-1e-8 or s['freq'][-1]>cf.max()+1e-8 for cf in grids): raise RuntimeError('Sweep outside calibration range')
             sweep=0
-            with self.session(s['device'],s['port']) as v:
+            with self.session(s['device'],s['port'],s['baud']) as v:
                 while not self.cancel.is_set():
                     sweep+=1; points=[]; last=0
                     span = (s['freq'][0], s['freq'][-1])
@@ -1365,7 +1371,7 @@ class VNAApp(tk.Tk):
                     if clip: raise RuntimeError(f'{label}: {clip} frames near ADC rails; calibration not saved')
                     VNARawIO().saveRaw(str(files[i]),raw)
                 if port=='B':
-                    with self.session(s['device'],port) as v:
+                    with self.session(s['device'],port, s['baud']) as v:
                         for i,(label,gain,amp) in enumerate(steps):
                             self.check_stop(); save_step(v,i,label,gain,amp)
                 else:
@@ -1376,7 +1382,7 @@ class VNAApp(tk.Tk):
                         self.events.put(('prompt',(label,answer,reply)))
                         while not answer.wait(.1): self.check_stop()
                         if not reply or not reply[0]: raise Stopped()
-                        with self.session(s['device'],port) as v:
+                        with self.session(s['device'],port, s['baud']) as v:
                             save_step(v,i,label,gain,amp)
                 self.check_stop(); self.load_cal(port,stage)
                 target=self.raw_dir/('cal_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
