@@ -40,7 +40,7 @@ class VNA2180:
         self.baud = baud
         self.timeout = timeout
         self.verbose = verbose
-        self.ser = serial.Serial(port, baud, timeout=timeout)
+        self.ser = serial.Serial(port, baud, timeout=timeout, exclusive=True)
         self.ser.reset_input_buffer()
         self.ser.reset_output_buffer()
         self.last_freq_MHz = None
@@ -160,6 +160,7 @@ class VNA2180:
             # ----------------------------------------------------
     
             header = bytearray()
+            received = bytearray()
             discarded = 0
             t0 = time.monotonic()
     
@@ -170,6 +171,7 @@ class VNA2180:
                 if not chunk:
                     continue
     
+                received.extend(chunk)
                 header.extend(chunk)
     
                 if len(header) > 4:
@@ -180,6 +182,9 @@ class VNA2180:
                     break
     
             else:
+                print(f"Expected DDS: {dds_header.hex()}", flush=True)
+                print(f"Received bytes: {len(received)}", flush=True)
+                print(f"Raw data: {received.hex()}", flush=True)
                 raise RuntimeError(
                     f"Port B synchronization failed at "
                     f"{freq_MHz:.6f} MHz"

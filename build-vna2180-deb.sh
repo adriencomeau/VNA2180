@@ -15,6 +15,7 @@ fi
 
 out="$PWD/vna2180_${version}_all.deb"
 [[ -f "$src/vna_app.py" ]] || { echo "Missing $src/vna_app.py" >&2; exit 1; }
+[[ -f "$src/ham_bands.json" ]] || { echo "Missing $src/ham_bands.json" >&2; exit 1; }
 for mod in __init__ hardware rawio measurement processing calibration analysis printer plotter; do
   [[ -f "$src/vna2180/$mod.py" ]] || { echo "Missing $src/vna2180/$mod.py" >&2; exit 1; }
 done
@@ -45,6 +46,7 @@ if [[ -f "$src/main.py" ]]; then
   install -m 644 "$src/main.py" "$app/"
 fi
 install -m 644 "$src/vna2180/"*.py "$app/vna2180/"
+install -m 644 "$src/ham_bands.json" "$app/"
 # Use exactly the existing project icon for the menu and application assets.
 install -m 644 "$src/icons/vna2180.png" "$icon_dir/vna2180.png"
 install -m 644 "$src/icons/vna2180.png" "$app/icons/vna2180.png"

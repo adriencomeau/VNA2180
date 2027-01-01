@@ -1,0 +1,26 @@
+{
+    "region": "Canada",
+    "source": "ISED RBR-4, Schedule I, Issue 3 (July 2022)",
+    "source_url": "https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/licences-and-certificates/regulations-reference-rbr/rbr-4-standards-operation-radio-stations-amateur-radio-service",
+    "notes": "Plotting reference only; does not define transmission privileges. The four 60m channel edges show the maximum 2.8 kHz occupied bandwidth centred on each listed frequency. Bands within the VNA2180 measurement range.",
+    "bands": [
+        {"name": "2200m", "start_MHz": 0.1357, "stop_MHz": 0.1378},
+        {"name": "630m", "start_MHz": 0.472, "stop_MHz": 0.479},
+        {"name": "160m", "start_MHz": 1.8, "stop_MHz": 2.0},
+        {"name": "80m", "start_MHz": 3.5, "stop_MHz": 4.0},
+        {"name": "60m (5332 kHz)", "start_MHz": 5.3306, "stop_MHz": 5.3334},
+        {"name": "60m (5348 kHz)", "start_MHz": 5.3466, "stop_MHz": 5.3494},
+        {"name": "60m", "start_MHz": 5.3515, "stop_MHz": 5.3665},
+        {"name": "60m (5373 kHz)", "start_MHz": 5.3716, "stop_MHz": 5.3744},
+        {"name": "60m (5405 kHz)", "start_MHz": 5.4036, "stop_MHz": 5.4064},
+        {"name": "40m", "start_MHz": 7, "stop_MHz": 7.3},
+        {"name": "30m", "start_MHz": 10.1, "stop_MHz": 10.15},
+        {"name": "20m", "start_MHz": 14, "stop_MHz": 14.35},
+        {"name": "17m", "start_MHz": 18.068, "stop_MHz": 18.168},
+        {"name": "15m", "start_MHz": 21, "stop_MHz": 21.45},
+        {"name": "12m", "start_MHz": 24.89, "stop_MHz": 24.99},
+        {"name": "10m", "start_MHz": 28, "stop_MHz": 29.7},
+        {"name": "6m", "start_MHz": 50, "stop_MHz": 54},
+        {"name": "2m", "start_MHz": 144, "stop_MHz": 148}
+    ]
+}
